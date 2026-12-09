@@ -1,0 +1,27 @@
+name: Microservices CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Microservices Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Product Service
+        run: docker build -t product-service:ci ./product-service
+
+      - name: Build Order Service
+        run: docker build -t order-service:ci ./order-service
