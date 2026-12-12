@@ -1,0 +1,3 @@
+-r product-service/requirements.txt
+-r order-service/requirements.txt
+pytest==8.4.2
