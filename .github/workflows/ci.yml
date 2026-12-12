@@ -1,3 +1,4 @@
+
 name: Microservices CI Pipeline
 
 on:
@@ -13,7 +14,7 @@ on:
 
 jobs:
   build-and-test:
-    name: Test and Build Microservices
+    name: Test, Build and Push Docker Images
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +38,32 @@ jobs:
         run: python -m pytest -v order-service/tests/
 
       - name: Build Product Service Docker image
-        run: docker build -t product-service:ci ./product-service
+        run: |
+          docker build \
+            -t saikali/docrepo:latest \
+            -t saikali/docrepo:${{ github.sha }} \
+            ./product-service
 
       - name: Build Order Service Docker image
-        run: docker build -t order-service:ci ./order-service
+        run: |
+          docker build \
+            -t saikali/docrepo-order:latest \
+            -t saikali/docrepo-order:${{ github.sha }} \
+            ./order-service
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Product Service image
+        run: |
+          docker push saikali/docrepo:latest
+          docker push saikali/docrepo:${{ github.sha }}
+
+      - name: Push Order Service image
+        run: |
+          docker push saikali/docrepo-order:latest
+          docker push saikali/docrepo-order:${{ github.sha }}
+
